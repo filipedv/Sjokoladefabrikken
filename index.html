@@ -801,6 +801,7 @@ function paintBar(){
   const pr=$('print');
   const rel=currentRelief();pr.classList.toggle('full',!!rel);
   if(rel)pr.innerHTML=`<div class="relief" role="img" aria-label="${s.mode==='image'?'Bildet ditt':'Teksten din'} støpt i sjokoladen" style="background-image:url(${rel})"></div>`;
+  else if(s.step>2)pr.innerHTML=''; // valgfritt trykk: glatt bakside når man har gått videre uten tekst
   else pr.innerHTML=`<div style="color:${ch.ink};font-weight:800;opacity:.8;font-size:15px;border:2px dashed currentColor;border-radius:8px;padding:18px 14px">${s.mode==='image'?'Bildet ditt kommer her':'Teksten din kommer her'}</div>`;
   setGauge();
 }
@@ -838,7 +839,7 @@ function profBars(){const v=profile(),L=['Søtt','Surt','Salt','Tekstur'],C=['#D
   return `<div class="profile"><h3>Smaks-<br>profil</h3>`+v.map((x,i)=>`<div class="prow"><span>${L[i]}</span><span class="v">${x}</span><div class="ptrack"><div class="pfill" style="width:${x}%;background:${C[i]}"></div></div></div>`).join('')+`</div>`}
 function professorSVG(){return `<svg viewBox="0 0 80 96" aria-hidden="true"><path d="M8 30L40 16L72 30L40 44Z" fill="#3A2414" stroke="#C99A42" stroke-width="2"/><path d="M66 32v16" stroke="#C99A42" stroke-width="2"/><circle cx="66" cy="50" r="3" fill="#C99A42"/><circle cx="40" cy="56" r="24" fill="#FFD8B5" stroke="#7E5622" stroke-width="1.5"/><g fill="none" stroke="#7E5622" stroke-width="3"><circle cx="31" cy="54" r="7"/><circle cx="49" cy="54" r="7"/><path d="M38 54h4"/></g><g fill="#3A2414"><ellipse class="eye" cx="31" cy="54" rx="2.4" ry="2.8"/><ellipse class="eye" cx="49" cy="54" rx="2.4" ry="2.8"/></g><path d="M28 68c4-5 8-3 12 0c4-3 8-5 12 0c-4 4-8 3-12 1c-4 2-8 3-12-1z" fill="#FFF4E2" stroke="#B39674" stroke-width=".8"/><path d="M34 76c4 3 8 3 12 0" stroke="#A8324A" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`}
 
-function validThrough(){if(!s.choc)return 0;if(!s.fill.length)return 1;if(s.mode==='text'?!s.text.trim():!s.img)return 2;return 3}
+function validThrough(){if(!s.choc)return 0;if(!s.fill.length)return 1;if(s.mode==='image'&&!s.img)return 2;return 3}
 function updateSummary(){
   $('summary').innerHTML=`<div class="summary-heading"><strong>Din kreasjon</strong><span>189 kr · eksempelpris</span></div><p>${s.choc?esc(CH[s.choc].full):'Begynn med sjokoladen du liker best.'}${s.choc?' · ca. '+(s.fill.length?180:70)+' g':''}</p><div class="chips">${s.fill.map(k=>`<span class="chip">${esc(CA[k].n)}</span>`).join('')}${s.mode==='text'&&s.text.trim()?`<span class="chip">«${esc(s.text.trim())}»</span>`:s.mode==='image'&&s.img?'<span class="chip">Støpt bilde</span>':''}</div>`+(s.choc?`<div class="sum-al">Allergener: ${alBadges(plateAl())}</div>`:'');
 }
@@ -910,17 +911,17 @@ function render(){
     <div class="jars">`+Object.entries(CA).filter(([k])=>!excluded(k)).map(([k,v])=>`<button class="jar" type="button" data-f="${k}" aria-pressed="${s.fill.includes(k)}">${jarSVG(k)}<span class="jtxt"><span class="jl">${v.n}</span>${alBadges(v.al)}</span></button>`).join('')+`</div>`+profBars()+nav('Til trykkeriet');
   }
   if(s.step===2){
-    h=title(3,'Trykk på baksiden')+`<p class="lead">Velg tekst eller bilde. Motivet støpes i sjokoladen samtidig med platen, som et hevet relieff på baksiden.</p>
+    h=title(3,'Trykk på baksiden')+`<p class="lead">Velg tekst eller bilde, eller la baksiden være glatt. Motivet støpes i sjokoladen samtidig med platen, som et hevet relieff på baksiden.</p>
     <div class="modes"><button class="mode" type="button" data-m="text" aria-pressed="${s.mode==='text'}">Tekst<small>Et navn eller en hilsen</small></button><button class="mode" type="button" data-m="image" aria-pressed="${s.mode==='image'}">Bilde<small>Støpes i sjokoladen</small></button></div>`+
     (s.mode==='text'?`
-      <label class="field"><span>Tekst på platen</span><input class="txt" id="txt" type="text" maxlength="20" placeholder="Til min favoritt" value="${esc(s.text)}" autocomplete="off"><span class="count" id="cnt">${s.text.length}/20</span></label>
+      <label class="field"><span>Tekst på platen (valgfritt)</span><input class="txt" id="txt" type="text" maxlength="20" placeholder="Til min favoritt" value="${esc(s.text)}" autocomplete="off"><span class="count" id="cnt">${s.text.length}/20</span></label>
       <div class="field"><span>Skrift</span><div class="fonts">`+Object.entries(FONTS).map(([k,v])=>`<button class="fontb" type="button" data-font="${k}" aria-pressed="${s.font===k}" style="font-family:${v.f}">${v.n}</button>`).join('')+`</div></div>
       <p class="ink-note">Teksten støpes som et hevet relieff i samme sjokolade som platen.</p>`
     :(s.img&&s.src?cropperHTML()+`<input type="file" id="up" accept="image/jpeg,image/png" hidden>`
       :`<label class="dropzone" id="dropzone" for="up" tabindex="0"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>Slipp et bilde her, eller trykk for å velge<small style="font-weight:600">JPG eller PNG · maks 8 MB · du velger utsnittet selv</small></label><input type="file" id="up" accept="image/jpeg,image/png" hidden>`))+nav('Til pakkeriet');
   }
   if(s.step===3){
-    const tr=s.mode==='text'?`«${esc(s.text.trim())}» i ${FONTS[s.font].n.toLowerCase()} skrift, støpt i relieff`:'Eget bilde, støpt i relieff';
+    const tr=s.mode==='image'?'Eget bilde, støpt i relieff':s.text.trim()?`«${esc(s.text.trim())}» i ${FONTS[s.font].n.toLowerCase()} skrift, støpt i relieff`:'Uten trykk';
     h=title(4,'Klar for produksjon')+`<p class="lead">Sjekk platen din før den går på samlebåndet.</p>
     <div class="ticket rivets"><h3>Fabrikkbillett</h3>
       <div class="trow"><span>Sjokolade</span><span>${CH[s.choc].full}</span></div>
@@ -1030,7 +1031,6 @@ function bind(){
   const nx=$('next');if(nx)nx.onclick=()=>{
     if(s.step===0&&!s.choc)return err('Velg en sjokoladetank først.');
     if(s.step===1&&!s.fill.length)return err('Velg minst én type fyll.');
-    if(s.step===2&&s.mode==='text'&&!s.text.trim())return err('Skriv inn en tekst først.');
     if(s.step===2&&s.mode==='image'&&!s.img)return err('Last opp et bilde først.');
     s.err='';s.step++;s.reached=Math.max(s.reached,s.step);clank();enterStation()};
   const od=$('order');if(od)od.onclick=sendToProduction;
