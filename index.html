@@ -797,7 +797,7 @@ function paintBar(){
   if(s.justAdded&&!reduce)$('candy').querySelectorAll('.falling').forEach((e,i)=>e.style.animationDelay=(i*45)+'ms');
   s.justAdded=null;
   $('ph-front').style.color=ch.ink;
-  $('ph-front').textContent=!s.choc?'Formen er tom. Velg sjokolade i tankene.':(s.fill.length?'':'Velg fyll i godteriautomaten');
+  $('ph-front').textContent=!s.choc?'Formen er tom. Velg sjokolade i tankene.':(s.fill.length||s.step>1?'':'Velg fyll i godteriautomaten');
   const pr=$('print');
   const rel=currentRelief();pr.classList.toggle('full',!!rel);
   if(rel)pr.innerHTML=`<div class="relief" role="img" aria-label="${s.mode==='image'?'Bildet ditt':'Teksten din'} støpt i sjokoladen" style="background-image:url(${rel})"></div>`;
@@ -839,7 +839,7 @@ function profBars(){const v=profile(),L=['Søtt','Surt','Salt','Tekstur'],C=['#D
   return `<div class="profile"><h3>Smaks-<br>profil</h3>`+v.map((x,i)=>`<div class="prow"><span>${L[i]}</span><span class="v">${x}</span><div class="ptrack"><div class="pfill" style="width:${x}%;background:${C[i]}"></div></div></div>`).join('')+`</div>`}
 function professorSVG(){return `<svg viewBox="0 0 80 96" aria-hidden="true"><path d="M8 30L40 16L72 30L40 44Z" fill="#3A2414" stroke="#C99A42" stroke-width="2"/><path d="M66 32v16" stroke="#C99A42" stroke-width="2"/><circle cx="66" cy="50" r="3" fill="#C99A42"/><circle cx="40" cy="56" r="24" fill="#FFD8B5" stroke="#7E5622" stroke-width="1.5"/><g fill="none" stroke="#7E5622" stroke-width="3"><circle cx="31" cy="54" r="7"/><circle cx="49" cy="54" r="7"/><path d="M38 54h4"/></g><g fill="#3A2414"><ellipse class="eye" cx="31" cy="54" rx="2.4" ry="2.8"/><ellipse class="eye" cx="49" cy="54" rx="2.4" ry="2.8"/></g><path d="M28 68c4-5 8-3 12 0c4-3 8-5 12 0c-4 4-8 3-12 1c-4 2-8 3-12-1z" fill="#FFF4E2" stroke="#B39674" stroke-width=".8"/><path d="M34 76c4 3 8 3 12 0" stroke="#A8324A" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`}
 
-function validThrough(){if(!s.choc)return 0;if(!s.fill.length)return 1;if(s.mode==='image'&&!s.img)return 2;return 3}
+function validThrough(){if(!s.choc)return 0;if(s.mode==='image'&&!s.img)return 2;return 3}
 function updateSummary(){
   $('summary').innerHTML=`<div class="summary-heading"><strong>Din kreasjon</strong><span>189 kr · eksempelpris</span></div><p>${s.choc?esc(CH[s.choc].full):'Begynn med sjokoladen du liker best.'}${s.choc?' · ca. '+(s.fill.length?180:70)+' g':''}</p><div class="chips">${s.fill.map(k=>`<span class="chip">${esc(CA[k].n)}</span>`).join('')}${s.mode==='text'&&s.text.trim()?`<span class="chip">«${esc(s.text.trim())}»</span>`:s.mode==='image'&&s.img?'<span class="chip">Støpt bilde</span>':''}</div>`+(s.choc?`<div class="sum-al">Allergener: ${alBadges(plateAl())}</div>`:'');
 }
@@ -896,7 +896,7 @@ function render(){
   }
   if(s.step===1){
     h=`<div class="headrow">${title(2,'Velg fyll')}<div class="slots" aria-label="Valgt fyll">`+[0,1,2].map(i=>`<span class="slot ${s.fill[i]?'full':''}">${s.fill[i]?candyIcon(s.fill[i],26):''}</span>`).join('')+`<span>${s.fill.length} av 3</span></div></div>
-    <p class="lead">Velg én til tre typer. Trykk igjen for å fjerne et valg. Hver plate får ca. 110 g godteri.</p>
+    <p class="lead">Velg opptil tre typer, eller gå videre med en ren plate. Trykk igjen for å fjerne et valg. Hver plate får ca. 110 g godteri.</p>
     <div class="prof">${professorSVG()}<div><div class="speech"><span class="who">Smaks-professoren</span><span id="say"></span></div>
       <div class="prof-btns"><button class="btn-brass small" type="button" id="useSug">Bruk forslaget</button><button class="btn-brass small" type="button" id="surprise">Overrask meg</button></div></div></div>
     <details class="alfilter" id="alDetails" ${s.alOpen||s.avoid.length?'open':''}><summary>&#9888; Allergier? Filtrer godteriet`+(s.avoid.length?s.avoid.map(a=>`<span class="al-on">Uten ${a}</span>`).join(''):`<span class="al-hint">Skjul det du ikke tåler</span>`)+`</summary>
@@ -925,7 +925,7 @@ function render(){
     h=title(4,'Klar for produksjon')+`<p class="lead">Sjekk platen din før den går på samlebåndet.</p>
     <div class="ticket rivets"><h3>Fabrikkbillett</h3>
       <div class="trow"><span>Sjokolade</span><span>${CH[s.choc].full}</span></div>
-      <div class="trow"><span>Fyll</span><span>${s.fill.map(k=>CA[k].n).join(', ')}</span></div>
+      <div class="trow"><span>Fyll</span><span>${s.fill.length?s.fill.map(k=>CA[k].n).join(', '):'Uten fyll'}</span></div>
       <div class="trow"><span>Trykk</span><span>${tr}</span></div>
       <div class="price"><span>189 kr</span><small>Eksempelpris · frakt kommer i tillegg</small></div></div>
     <div class="decl-al decl" role="note"><h4>Allergener i platen din</h4>${alBadges(plateAl(),'Ingen allergener i valgene dine')}<p>Eksempeldata for brukertesting, ikke en fullstendig ingrediens- eller allergenliste.</p></div>`+
@@ -938,7 +938,8 @@ function render(){
   if(s.ordered)prepareCard();
 }
 const SHARE_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
-function caption(){return `Jeg har designet min egen sjokoladeplate i Sjokoladefabrikken! ${CH[s.choc].full} med ${s.fill.map(k=>CA[k].n.toLowerCase()).join(', ')}. #MinSjokoladefabrikk`}
+function plateDesc(){const c=CH[s.choc].full;return s.fill.length?`${c} med ${s.fill.map(k=>CA[k].n.toLowerCase()).join(', ')}`:`${c} uten fyll`}
+function caption(){return `Jeg har designet min egen sjokoladeplate i Sjokoladefabrikken! ${plateDesc()}. #MinSjokoladefabrikk`}
 function shareCard(){
   return `<section class="sharebox" aria-labelledby="shareTitle"><h3 id="shareTitle">Del platen din</h3><p class="sub">Vi har laget et ferdig bilde i story-format. Del det rett fra telefonen, eller last det ned.</p>
   <div class="share"><img class="card-prev" id="cardImg" alt="Delingsbilde av sjokoladeplaten din" ${s.card?`src="${s.card.url}"`:''}>
@@ -958,7 +959,7 @@ async function drawCard(){
   const BW=820,BH=Math.round(BW*210/330);
   // forside med fyll
 
-  let g='';SPOTS.forEach((p,i)=>{g+=candy(s.fill[i%s.fill.length],p[0],p[1],p[2],p[3])});
+  let g='';if(s.fill.length)SPOTS.forEach((p,i)=>{g+=candy(s.fill[i%s.fill.length],p[0],p[1],p[2],p[3])});
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 210" width="${BW}" height="${BH}"><defs><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient></defs><rect width="330" height="210" fill="${ch.c}"/><rect width="330" height="210" fill="url(#sh)"/>${moldSVG()}${CANDY_FX}<g filter="url(#c3d)">${g}</g></svg>`;
   const front=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg));
   // bakside med trykk
@@ -969,7 +970,7 @@ async function drawCard(){
     cx.save();rrect(cx,-BW/2,-BH/2,BW,BH,12);cx.clip();cx.drawImage(img,-BW/2,-BH/2,BW,BH);cx.restore();cx.lineWidth=10;cx.strokeStyle='rgba(0,0,0,.18)';rrect(cx,-BW/2+5,-BH/2+5,BW-10,BH-10,10);cx.stroke();cx.restore()};
   place(front,620,-6);place(back,1250,5);
   cx.fillStyle='#4A2A10';cx.font='800 40px Nunito, sans-serif';
-  const lines=wrapText(cx,`${ch.full} med ${s.fill.map(k=>CA[k].n.toLowerCase()).join(', ')}`,W/2,1640,920,54);
+  const lines=wrapText(cx,plateDesc(),W/2,1640,920,54);
   cx.fillStyle='#99354B';cx.font='52px "Alfa Slab One", Georgia, serif';cx.fillText('#MinSjokoladefabrikk',W/2,1640+lines*54+70);
   return await new Promise(ok=>cv.toBlob(ok,'image/png'))}
 let cardJob=null;
@@ -1030,7 +1031,6 @@ function bind(){
   const pv=$('prev');if(pv)pv.onclick=()=>{s.step--;s.err='';clank();enterStation()};
   const nx=$('next');if(nx)nx.onclick=()=>{
     if(s.step===0&&!s.choc)return err('Velg en sjokoladetank først.');
-    if(s.step===1&&!s.fill.length)return err('Velg minst én type fyll.');
     if(s.step===2&&s.mode==='image'&&!s.img)return err('Last opp et bilde først.');
     s.err='';s.step++;s.reached=Math.max(s.reached,s.step);clank();enterStation()};
   const od=$('order');if(od)od.onclick=sendToProduction;
